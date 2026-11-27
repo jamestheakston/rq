@@ -237,6 +237,9 @@ Sync your request history to GitHub Gists for backup and access across devices:
 # Login to GitHub (requires a personal access token with gist scope)
 rq login
 
+# Check account status
+rq account
+
 # Logout
 rq logout
 

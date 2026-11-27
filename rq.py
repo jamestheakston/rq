@@ -593,6 +593,27 @@ def sync():
 
 
 @app.command()
+def account():
+    config = load_config()
+    token = config.get("github_token", "")
+    gist_id = config.get("gist_id", "")
+
+    console.print("[bold]GitHub Account Status[/bold]\n")
+
+    if token:
+        console.print("[green]Status: Logged in[/green]")
+        if gist_id:
+            console.print(f"Gist ID: {gist_id}")
+            console.print(f"Gist URL: https://gist.github.com/{gist_id}")
+        else:
+            console.print("No Gist created yet (will be created on first sync)")
+    else:
+        console.print("[yellow]Status: Not logged in[/yellow]")
+        console.print("\nTo enable history sync, run:")
+        console.print("  rq login")
+
+
+@app.command()
 def replay(index: int = typer.Argument(..., help="History index to replay")):
     history = load_history()
     if index < 0 or index >= len(history):
@@ -607,6 +628,6 @@ def main():
     import sys
     if len(sys.argv) == 1:
         sys.argv.append("--help")
-    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay", "login", "logout", "sync"]:
+    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay", "login", "logout", "sync", "account"]:
         sys.argv.insert(1, "request")
     app()
