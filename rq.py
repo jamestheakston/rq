@@ -326,7 +326,7 @@ def execute_request(
     basic: Optional[str] = None,
     curl: bool = False,
     timeout: float = 15.0,
-    verbose: bool = False,
+    verbose: bool = False,r
     raw: bool = False,
     output: Optional[str] = None,
     env: Optional[str] = None
@@ -413,6 +413,10 @@ def request(
     output: Optional[str] = typer.Option(None, "-o", "--output", help="Save response to file"),
     env: Optional[str] = typer.Option(None, "-e", "--env", help="Environment profile to use")
 ):
+    if method and not url and method.startswith(("http://", "https://")):
+        url = method
+        method = None
+
     execute_request(method, url, items, bearer, basic, curl, timeout, verbose, raw, output, env)
 
 
