@@ -29,7 +29,7 @@ cd rq
 
 The install script will:
 - Install dependencies (typer, httpx, rich)
-- Optionally add `rq` to `/usr/local/bin` for system-wide access
+- Add `rq` to `/usr/local/bin` for system-wide access
 
 <img src="assets/promos/add_rq_path.png" alt="Add rq to PATH" width="800">
 
@@ -51,7 +51,7 @@ This will:
 ## Uninstall
 
 ```bash
-# If you added rq to PATH, remove the symlink
+# Remove the symlink from PATH
 sudo rm /usr/local/bin/rq
 
 # Remove the repository
