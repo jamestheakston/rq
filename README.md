@@ -52,6 +52,8 @@ sudo ln -s $(pwd)/rq /usr/local/bin/rq
 rq --help
 ```
 
+![Add rq to PATH](assets/promos/add_rq_path.png)
+
 ### Run directly without installation
 
 ```bash
