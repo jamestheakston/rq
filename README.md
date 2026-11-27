@@ -159,7 +159,7 @@ rq run get-users per_page==5
 View request history and sync to GitHub Gists:
 
 ```bash
-# View history
+# View history (shows sync status and Gist link)
 rq history
 
 # Replay a request by index
@@ -178,7 +178,7 @@ rq logout
 rq sync
 ```
 
-History is automatically synced to a private GitHub Gist after each request when logged in.
+History is automatically synced to a private GitHub Gist after each request when logged in. The `rq history` command shows the sync status and provides a link to your Gist.
 
 ## Shorthand Syntax
 

@@ -554,15 +554,32 @@ def env(
 @app.command()
 def history():
     history = load_history()
+    config = load_config()
+
     if not history:
         console.print("No history yet")
         return
 
     console.print("[bold]Recent Requests:[/bold]\n")
+
     for i, entry in enumerate(history[:20]):
         timestamp = entry["timestamp"][:19].replace("T", " ")
         console.print(f"[{i}] {timestamp} | {entry['method']} {entry['url']}")
         console.print(f"    Status: {entry['status']} | Latency: {entry['latency_ms']}ms\n")
+
+    token = config.get("github_token", "")
+    gist_id = config.get("gist_id", "")
+
+    if token:
+        if gist_id:
+            console.print("[green]✓ History synced to GitHub Gist[/green]")
+            console.print(f"  Gist: https://gist.github.com/{gist_id}")
+        else:
+            console.print("[yellow]⚠ Logged in to GitHub but no Gist created yet[/yellow]")
+            console.print("  Will be created on next sync")
+    else:
+        console.print("[yellow]⚠ History not synced to GitHub[/yellow]")
+        console.print("  Run 'rq login' to enable sync")
 
 
 @app.command()
