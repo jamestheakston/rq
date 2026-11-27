@@ -10,6 +10,6 @@ pip3 install typer httpx rich
 chmod +x rq
 
 # Add to PATH
-sudo ln -sf "$(pwd)/rq" /usr/local/bin/rq
+sudo -H ln -sf "$(pwd)/rq" /usr/local/bin/rq
 echo "rq installed to /usr/local/bin/rq"
 echo "Run 'rq --help' to get started"

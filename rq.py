@@ -281,6 +281,11 @@ def sync_history_to_gist():
 
         if response.status_code in [200, 201]:
             console.print("[green]History synced to GitHub Gist[/green]")
+        elif response.status_code == 401:
+            console.print("\n[bold red]╔════════════════════════════════════════╗[/bold red]")
+            console.print("[bold red]║     Invalid access token               ║[/bold red]")
+            console.print("[bold red]╚════════════════════════════════════════╝[/bold red]\n")
+            console.print("Please run 'rq login' to update your token.")
         else:
             console.print(f"[yellow]Failed to sync history: {response.status_code}[/yellow]")
     except Exception as e:
@@ -566,6 +571,28 @@ def login():
     console.print("5. Generate and copy the token\n")
 
     token = typer.prompt("Enter your GitHub personal access token")
+
+    console.print("\nVerifying token...")
+    try:
+        response = httpx.get(
+            "https://api.github.com/user",
+            headers={"Authorization": f"token {token}"}
+        )
+
+        if response.status_code == 401:
+            console.print("\n[bold red]╔════════════════════════════════════════╗[/bold red]")
+            console.print("[bold red]║     Invalid access token               ║[/bold red]")
+            console.print("[bold red]╚════════════════════════════════════════╝[/bold red]\n")
+            console.print("Please check your token and try again.")
+            raise typer.Exit(1)
+
+        if response.status_code != 200:
+            console.print(f"\n[red]Error verifying token: {response.status_code}[/red]")
+            raise typer.Exit(1)
+
+    except httpx.RequestError as e:
+        console.print(f"\n[red]Error connecting to GitHub: {e}[/red]")
+        raise typer.Exit(1)
 
     config = load_config()
     config["github_token"] = token
