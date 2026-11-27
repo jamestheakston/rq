@@ -614,6 +614,49 @@ def account():
 
 
 @app.command()
+def update():
+    import subprocess
+
+    console.print("[bold]Updating rq...[/bold]\n")
+
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--git-dir"],
+            capture_output=True,
+            text=True,
+            cwd=Path(__file__).parent
+        )
+
+        if result.returncode != 0:
+            console.print("[red]Error: Not in a git repository[/red]")
+            console.print("Please update manually by running:")
+            console.print("  git pull")
+            raise typer.Exit(1)
+
+        console.print("Resetting to HEAD...")
+        subprocess.run(
+            ["git", "reset", "--hard", "HEAD"],
+            check=True,
+            cwd=Path(__file__).parent
+        )
+
+        console.print("Pulling latest changes...")
+        subprocess.run(
+            ["git", "pull"],
+            check=True,
+            cwd=Path(__file__).parent
+        )
+
+        console.print("\n[green]Successfully updated rq![/green]")
+    except subprocess.CalledProcessError as e:
+        console.print(f"[red]Error during update: {e}[/red]")
+        raise typer.Exit(1)
+    except Exception as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
 def replay(index: int = typer.Argument(..., help="History index to replay")):
     history = load_history()
     if index < 0 or index >= len(history):
@@ -628,6 +671,6 @@ def main():
     import sys
     if len(sys.argv) == 1:
         sys.argv.append("--help")
-    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay", "login", "logout", "sync", "account"]:
+    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay", "login", "logout", "sync", "account", "update"]:
         sys.argv.insert(1, "request")
     app()

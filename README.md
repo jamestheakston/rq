@@ -37,6 +37,30 @@ After installation, you can run `rq` from anywhere:
 
 <img src="assets/promos/rq_done.png" alt="rq installed and working" width="550">
 
+## Update
+
+```bash
+# Update to the latest version
+rq update
+```
+
+This will:
+- Reset local changes to HEAD
+- Pull the latest changes from GitHub
+
+## Uninstall
+
+```bash
+# Remove the symlink from PATH
+sudo rm /usr/local/bin/rq
+
+# Remove the repository
+rm -rf /path/to/rq
+
+# Optionally remove configuration
+rm -rf ~/.config/rq
+```
+
 ## Usage
 
 ### Basic requests
