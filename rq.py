@@ -326,7 +326,7 @@ def execute_request(
     basic: Optional[str] = None,
     curl: bool = False,
     timeout: float = 15.0,
-    verbose: bool = False,r
+    verbose: bool = False,
     raw: bool = False,
     output: Optional[str] = None,
     env: Optional[str] = None
