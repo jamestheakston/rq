@@ -52,7 +52,7 @@ sudo ln -s $(pwd)/rq /usr/local/bin/rq
 rq --help
 ```
 
-![Add rq to PATH](assets/promos/add_rq_path.png)
+<img src="assets/promos/add_rq_path.png" alt="Add rq to PATH" width="800">
 
 ### Run directly without installation
 
@@ -67,6 +67,10 @@ pip3 install typer httpx rich
 # Run directly with Python
 python3 rq.py --help
 ```
+
+After installation, you can run `rq` from anywhere:
+
+<img src="assets/promos/rq_done.png" alt="rq installed and working" width="550">
 
 ## Usage
 
