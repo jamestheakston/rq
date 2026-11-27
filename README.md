@@ -51,7 +51,7 @@ This will:
 ## Uninstall
 
 ```bash
-# Remove the symlink from PATH
+# If you added rq to PATH, remove the symlink
 sudo rm /usr/local/bin/rq
 
 # Remove the repository
