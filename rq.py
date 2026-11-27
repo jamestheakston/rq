@@ -28,7 +28,9 @@ DEFAULT_CONFIG = {
             "variables": {}
         }
     },
-    "active_profile": "default"
+    "active_profile": "default",
+    "github_token": "",
+    "gist_id": ""
 }
 
 
@@ -227,6 +229,88 @@ def add_to_history(entry: dict):
     history.insert(0, entry)
     history = history[:50]
     save_history(history)
+    sync_history_to_gist()
+
+
+def sync_history_to_gist():
+    config = load_config()
+    token = config.get("github_token", "")
+    gist_id = config.get("gist_id", "")
+
+    if not token:
+        return
+
+    history = load_history()
+    content = json.dumps(history, indent=2)
+
+    try:
+        if gist_id:
+            url = f"https://api.github.com/gists/{gist_id}"
+            response = httpx.patch(
+                url,
+                headers={"Authorization": f"token {token}"},
+                json={
+                    "files": {
+                        "rq_history.json": {
+                            "content": content
+                        }
+                    }
+                }
+            )
+        else:
+            url = "https://api.github.com/gists"
+            response = httpx.post(
+                url,
+                headers={"Authorization": f"token {token}"},
+                json={
+                    "description": "rq HTTP client history",
+                    "public": False,
+                    "files": {
+                        "rq_history.json": {
+                            "content": content
+                        }
+                    }
+                }
+            )
+            if response.status_code == 201:
+                gist_data = response.json()
+                config["gist_id"] = gist_data["id"]
+                save_config(config)
+                console.print(f"[green]History synced to new Gist: {gist_data['html_url']}[/green]")
+                return
+
+        if response.status_code in [200, 201]:
+            console.print("[green]History synced to GitHub Gist[/green]")
+        else:
+            console.print(f"[yellow]Failed to sync history: {response.status_code}[/yellow]")
+    except Exception as e:
+        console.print(f"[yellow]Failed to sync history: {e}[/yellow]")
+
+
+def load_history_from_gist():
+    config = load_config()
+    token = config.get("github_token", "")
+    gist_id = config.get("gist_id", "")
+
+    if not token or not gist_id:
+        return None
+
+    try:
+        url = f"https://api.github.com/gists/{gist_id}"
+        response = httpx.get(
+            url,
+            headers={"Authorization": f"token {token}"}
+        )
+
+        if response.status_code == 200:
+            gist_data = response.json()
+            if "rq_history.json" in gist_data["files"]:
+                content = gist_data["files"]["rq_history.json"]["content"]
+                return json.loads(content)
+    except Exception as e:
+        console.print(f"[yellow]Failed to load history from Gist: {e}[/yellow]")
+
+    return None
 
 
 def execute_request(
@@ -473,6 +557,42 @@ def history():
 
 
 @app.command()
+def login():
+    console.print("[bold]GitHub Login for rq History Sync[/bold]\n")
+    console.print("1. Go to https://github.com/settings/tokens")
+    console.print("2. Click 'Generate new token (classic)'")
+    console.print("3. Give it a name like 'rq-history'")
+    console.print("4. Select the 'gist' scope")
+    console.print("5. Generate and copy the token\n")
+
+    token = typer.prompt("Enter your GitHub personal access token")
+
+    config = load_config()
+    config["github_token"] = token
+    save_config(config)
+
+    console.print("\n[green]Successfully logged in to GitHub![/green]")
+    console.print("Your history will now be synced to a private GitHub Gist after each request.")
+    sync_history_to_gist()
+
+
+@app.command()
+def logout():
+    config = load_config()
+    config["github_token"] = ""
+    config["gist_id"] = ""
+    save_config(config)
+
+    console.print("[green]Successfully logged out. History sync disabled.[/green]")
+
+
+@app.command()
+def sync():
+    console.print("Syncing history to GitHub Gist...")
+    sync_history_to_gist()
+
+
+@app.command()
 def replay(index: int = typer.Argument(..., help="History index to replay")):
     history = load_history()
     if index < 0 or index >= len(history):
@@ -487,6 +607,6 @@ def main():
     import sys
     if len(sys.argv) == 1:
         sys.argv.append("--help")
-    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay"]:
+    elif len(sys.argv) >= 2 and sys.argv[1] not in ["request", "save", "run", "list", "env", "history", "replay", "login", "logout", "sync"]:
         sys.argv.insert(1, "request")
     app()

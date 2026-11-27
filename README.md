@@ -229,6 +229,23 @@ rq history
 rq replay 0
 ```
 
+### GitHub Sync
+
+Sync your request history to GitHub Gists for backup and access across devices:
+
+```bash
+# Login to GitHub (requires a personal access token with gist scope)
+rq login
+
+# Logout
+rq logout
+
+# Manually sync history
+rq sync
+```
+
+History is automatically synced to a private GitHub Gist after each request when logged in.
+
 ## Shorthand Syntax Reference
 
 | Syntax | Meaning | Example |
