@@ -2,6 +2,8 @@
 
 A modern, fast, developer-friendly CLI HTTP client — a better alternative to `curl`.
 
+[GitHub Repository](https://github.com/jamestheakston/rq)
+
 ## Features
 
 - **Ergonomic shorthand syntax** for JSON bodies, query params, and headers
@@ -18,7 +20,8 @@ A modern, fast, developer-friendly CLI HTTP client — a better alternative to `
 ### Quick install (recommended)
 
 ```bash
-# Clone or download the repository
+# Clone the repository
+git clone https://github.com/jamestheakston/rq.git
 cd rq
 
 # Run the install script
@@ -32,6 +35,10 @@ The install script will:
 ### Manual install
 
 ```bash
+# Clone the repository
+git clone https://github.com/jamestheakston/rq.git
+cd rq
+
 # Install dependencies
 pip3 install typer httpx rich
 
@@ -48,6 +55,10 @@ rq --help
 ### Run directly without installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/jamestheakston/rq.git
+cd rq
+
 # Install dependencies
 pip3 install typer httpx rich
 
